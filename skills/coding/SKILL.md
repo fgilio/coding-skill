@@ -187,8 +187,10 @@ Write only what an agent cannot find on its own. A rule that a formatter fixes o
 ## Landing Changes
 
 - **Make the change easy, then make the easy change**: when a change is hard, refactor first so it becomes trivial (as its own commit or PR), then land it
+- **One review decision per PR**: a PR carries what a reviewer accepts or rejects together. Changes a reviewer could decide apart are separate PRs, whatever files they share. A rename with every caller that follows it is one decision. `Simplify the invoice resources, policies and filters` is several. Above 800 added plus deleted lines against the PR's own base, planned or actual, a behavior change lands apart from the refactor around it, and a PR still above 800 says in its description what must land together (one dead subsystem, one rename with its callers)
+- **List the PRs before the first edit**: work that needs several PRs starts from the list of them. Each entry has a title that names one change, the sites it touches, what a user, an operator, or a caller sees differently (or nothing), and the PRs it builds on. Each edit belongs to one entry. When the cut changes, update the list before the next edit
 - **Rebase, don't merge**: update a branch by rebasing onto main, not by merging main into it
-- **Stack dependent PRs**: multi-part dependent work ships as stacked GitHub PRs, each branch based on the previous. Independent changes get independent PRs, never stacked
+- **Stack dependent PRs**: multi-part dependent work ships as stacked GitHub PRs, each branch based on the previous. Independent changes get independent PRs, never stacked. Build two PRs at the same time only when they edit different files, otherwise one after the other
 - **Side work gets its own worktree**: anything beyond the task at hand runs in a git worktree with its own branch and PR, never in Franco's active checkout
 
 ## PR Descriptions
