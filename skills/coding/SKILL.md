@@ -184,7 +184,7 @@ Write only what an agent cannot find on its own. A rule that a formatter fixes o
 
 ## PR Descriptions
 
-A reviewer should absorb the body in under a minute. Follow the repo's PR template when one exists. Describe the change in its final shape: never narrate the review process, superseded revisions of the same PR, or designs that did not ship, and never argue with objections nobody raised. Do not read test names back in prose, the test file already carries them. A rejected alternative earns at most one sentence, and only when the next maintainer would otherwise retry it.
+A reviewer should absorb the body in under a minute. Follow the repo's PR template when one exists. Describe the change in its final shape: never narrate the review process, superseded revisions of the same PR, or designs that did not ship, and never argue with objections nobody raised. Check each behavior claim against the diff and its base: leave out what the base already does, and list every difference a user, an operator, or a caller would see. Do not read test names back in prose, the test file already carries them. A rejected alternative earns at most one sentence, and only when the next maintainer would otherwise retry it.
 
 ## Shared Prose Rules (comments and docs)
 
