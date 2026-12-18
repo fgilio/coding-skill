@@ -29,10 +29,11 @@ Design from the call site. Read the producer, operation, returned value, stored 
 - **Name related concepts together**: Use one vocabulary for the same concept across methods, variables, properties, bindings, and tests. Choose the names as a set before proposing a rename. Keep established domain terms unless they misstate the contract.
 - **Symmetry follows meaning**: Similar contracts should look similar. Preserve names that distinguish different behavior. Do not merge two outputs with different meanings just to make their callers uniform.
 - **Ownership follows responsibility**: Put an operation where its context and callers live. Request-specific work stays at the request boundary. Reusable transformations take no request or UI context they do not need. A helper or wrapper earns its place by marking that boundary, not by shortening a call.
-- **One shared rule, one derivation**: Centralize repeated calculations or conversions when they express the same rule. Do not merge similar expressions that have different failure behavior or reasons to change. A base value can be shared while its variants remain explicit.
+- **One shared rule, one derivation**: Centralize repeated calculations or conversions when they express the same rule. Two expressions are one rule only when no input makes them disagree, so look for that input before merging them. Do not merge similar expressions that have different failure behavior or reasons to change. A base value can be shared while its variants remain explicit.
 - **One shared name, one definition**: A string that separate places must spell the same way (a header, a cache key, a queue name, a status) lives in one constant or enum, and every site references it, tests included. When another system or stored data depends on the value, one test pins the literal. A string that one place uses stays inline. So does a name the framework resolves from its own definition (a column, a route name, a config path).
 - **Expose only the intended interface**: Keep implementation details private or protected.
 - **Change interfaces as a set**: Check callers, framework hooks, and serialized or external contracts before changing a name, owner, or visibility. Move consumers and tests with the change.
+- **Prove equivalence**: Before one implementation replaces another (a framework or library call for local code, one of two similar methods for both), compare what each returns, changes, and refuses for the same input, at every caller, on the dependency versions and the configuration of the code under review. Cite the source or the test that shows the match. Keep each difference in the replacement, or report it as a behavior change. When the comparison cannot be made, keep the existing implementation. After the edit, check the finished replacement against that comparison, and restore what it was meant to keep.
 
 ```php
 // Avoid: the consumer's name hides the amount's unit.
@@ -62,6 +63,14 @@ $requestId = $request->header('X-Request-Id');
 Invoice::where('status', InvoiceStatus::Paid)->sum('total_in_cents');
 ```
 
+```js
+// Avoid: reads as the same conversion. `parseInt('12px')` is 12, `Number('12px')` is NaN.
+const width = Number(element.dataset.width);
+
+// Keep: callers can pass CSS lengths such as '12px'.
+const width = parseInt(element.dataset.width, 10);
+```
+
 Prefer a local change that makes a real caller easier to understand. Comments can explain a hidden constraint, but should not have to correct a misleading name.
 
 ## JavaScript/TypeScript Examples
@@ -85,7 +94,7 @@ order.hasStatus(OrderStatus.Pending);
 
 ## Laravel Codebases
 
-Working in PHP/Laravel? Read [laravel.md](laravel.md) before writing code.
+Working in PHP/Laravel? Read [laravel.md](laravel.md) before writing or reviewing code.
 
 ## Guard Clauses: One Guard Per Exit Reason
 
