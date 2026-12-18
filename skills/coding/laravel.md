@@ -57,7 +57,7 @@ foreach ($lines as $line) {
 // DO: the chain states the shape of the result
 $labels = collect($lines)
     ->map(fn (string $line): string => trim($line))
-    ->filter()
+    ->filter(fn (string $label): bool => $label !== '')
     ->values()
     ->all();
 ```
@@ -80,11 +80,12 @@ Text::make('Status', fn () => $this->resource->status->value),
 Text::make('Status')->displayUsing(fn (?Status $status) => $status?->value),
 ```
 
-Idiomatic conversion preserves semantics. The boundaries:
+Idiomatic conversion preserves semantics (the Prove equivalence rule in [SKILL.md](SKILL.md)). The boundaries:
 
 - A loop that exits early stays `foreach` unless a collection method expresses the exit directly (`first()`, `contains()`, `takeUntil()`).
-- `each()` discards closure returns. When the results matter, that is `map()`.
-- Helpers are not drop-in for the raw construct they resemble: `blank('0')` is false while `empty('0')` is true. Convert when the semantics match, not when the shape does.
+- `each()` discards closure returns, except `false`, which stops the loop. When the results matter, that is `map()`.
+- Helpers are not drop-in for the raw construct they resemble: `blank('0')` is false while `empty('0')` is true, and a `filter()` with no callback drops `'0'` along with the empty string. Convert when the semantics match, not when the shape does.
+- An app class or config file that overrides the framework can look like a copy of its defaults and still differ: later framework versions change the defaults, and a property the subclass redeclares replaces the framework's value, lists included. Before deleting it, compare the values in effect with and without it, bootstrap configuration included.
 
 ## Tests
 
